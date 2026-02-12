@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Beni Affeder misin?</title>
+<title>Barışalım mı?</title>
 
 <style>
 body{
@@ -12,98 +12,172 @@ body{
     display:flex;
     justify-content:center;
     align-items:center;
-    font-family:-apple-system, sans-serif;
+    flex-direction:column;
+    font-family:sans-serif;
+    background: linear-gradient(135deg,#ff9ecf,#ffc3e6,#ffd6f2);
     overflow:hidden;
-    text-align:center;
-    background: linear-gradient(135deg,#ff9ec4,#fad0c4,#fbc2eb,#a6c1ee);
-    background-size:600% 600%;
-    animation:bgMove 15s ease infinite;
 }
 
-@keyframes bgMove{
-0%{background-position:0% 50%;}
-50%{background-position:100% 50%;}
-100%{background-position:0% 50%;}
+h1{
+    font-size:32px;
+    text-align:center;
 }
 
 button{
-padding:15px 30px;
-font-size:18px;
-border:none;
-border-radius:15px;
-cursor:pointer;
-margin:10px;
+    padding:18px 40px;
+    font-size:22px;
+    border:none;
+    border-radius:20px;
+    cursor:pointer;
+    transition:0.3s;
+    margin:15px;
 }
 
 #yes{
-background:#ff4da6;
-color:white;
+    background:#ff4da6;
+    color:white;
+}
+
+#yes:hover{
+    transform:scale(1.2);
 }
 
 #no{
-background:#444;
-color:white;
-position:fixed;
+    background:#444;
+    color:white;
+    position:absolute;
 }
 
+.shake{
+    animation:shake 0.3s;
+}
+
+@keyframes shake{
+    0%{transform:translateX(0)}
+    25%{transform:translateX(-10px)}
+    50%{transform:translateX(10px)}
+    75%{transform:translateX(-10px)}
+    100%{transform:translateX(0)}
+}
+
+.popup{
+    position:absolute;
+    top:15%;
+    font-size:28px;
+    font-weight:bold;
+    opacity:0;
+    transition:0.5s;
+}
+.show{
+    opacity:1;
+}
 .fall{
-position:fixed;
-top:-20px;
-animation:fall 4s linear forwards;
+    position:absolute;
+    font-size:30px;
+    animation:fall 3s linear forwards;
 }
-
 @keyframes fall{
-to{
-transform:translateY(110vh) rotate(360deg);
-opacity:0;
-}
+    to{transform:translateY(100vh) rotate(360deg); opacity:0;}
 }
 </style>
 </head>
 
 <body>
 
+<h1>Şey yapalım… beni affeder misin? Barışalım mı?</h1>
+
 <div>
-<h1>Beni affeder misin? Barışalım mı? 💖</h1>
-<button id="yes">Evet 💕</button>
-<button id="no">Hayır 😒</button>
+<button id="yes">Evet 💖</button>
+<button id="no">Hayır 😈</button>
 </div>
 
+<div id="message" class="popup"></div>
+
 <script>
-const noBtn=document.getElementById("no");
-const yesBtn=document.getElementById("yes");
 
-function moveButton(){
-const x=Math.random()*(window.innerWidth-noBtn.offsetWidth);
-const y=Math.random()*(window.innerHeight-noBtn.offsetHeight);
-noBtn.style.left=x+"px";
-noBtn.style.top=y+"px";
+let noCount = 0;
+const noBtn = document.getElementById("no");
+const yesBtn = document.getElementById("yes");
+const message = document.getElementById("message");
 
-document.body.style.transition="transform 0.05s";
-const shakeX=(Math.random()-0.5)*20;
-const shakeY=(Math.random()-0.5)*20;
-document.body.style.transform=`translate(${shakeX}px,${shakeY}px)`;
-setTimeout(()=>document.body.style.transform="translate(0,0)",50);
+function vibrate(){
+    if(navigator.vibrate){
+        navigator.vibrate(200);
+    }
 }
 
-noBtn.addEventListener("mouseenter",moveButton);
-noBtn.addEventListener("touchstart",moveButton);
-
-yesBtn.addEventListener("click",function(){
-document.body.innerHTML="<h1 style='color:white;text-shadow:0 0 10px #ff4da6;'>Yaşasın 💖<br>Seni Çook Seviyorum 🥰</h1>";
-
-let emojis=["❤️","💖","💕","🌹","💐","🌸","💘"];
-
-for(let i=0;i<100;i++){
-let item=document.createElement("div");
-item.classList.add("fall");
-item.innerHTML=emojis[Math.floor(Math.random()*emojis.length)];
-item.style.left=Math.random()*100+"vw";
-item.style.fontSize=(Math.random()*25+20)+"px";
-item.style.animationDuration=(Math.random()*2+3)+"s";
-document.body.appendChild(item);
+function playBeep(freq,duration){
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.frequency.value = freq;
+    osc.start();
+    gain.gain.setValueAtTime(0.2, ctx.currentTime);
+    osc.stop(ctx.currentTime + duration);
 }
+
+function moveNo(){
+    const x = Math.random() * (window.innerWidth - 150);
+    const y = Math.random() * (window.innerHeight - 80);
+    noBtn.style.left = x + "px";
+    noBtn.style.top = y + "px";
+}
+
+noBtn.addEventListener("click", () => {
+    noCount++;
+    document.body.classList.add("shake");
+    setTimeout(()=>document.body.classList.remove("shake"),300);
+
+    vibrate();
+    playBeep(200,0.2);
+
+    moveNo();
+
+    if(noCount === 10){
+        message.innerText = "Yakalayamayacaksın 😏";
+        message.classList.add("show");
+        setTimeout(()=>message.classList.remove("show"),2000);
+    }
+
+    if(noCount === 20){
+        message.innerText = "İnatçı keçi misin? 🐐";
+        message.classList.add("show");
+        setTimeout(()=>message.classList.remove("show"),2000);
+    }
 });
+
+yesBtn.addEventListener("mouseover", () => {
+    for(let i=0;i<5;i++){
+        let el = document.createElement("div");
+        el.classList.add("fall");
+        el.style.left = Math.random()*window.innerWidth + "px";
+        el.innerText = "🐱💗";
+        document.body.appendChild(el);
+        setTimeout(()=>el.remove(),3000);
+    }
+});
+
+yesBtn.addEventListener("click", () => {
+    vibrate();
+    playBeep(600,0.3);
+
+    for(let i=0;i<100;i++){
+        let el = document.createElement("div");
+        el.classList.add("fall");
+        el.style.left = Math.random()*window.innerWidth + "px";
+        el.innerText = ["🌹","💖","🌸","💕"][Math.floor(Math.random()*4)];
+        document.body.appendChild(el);
+        setTimeout(()=>el.remove(),3000);
+    }
+
+    message.innerText = "Yaşasınnn 💕";
+    message.classList.add("show");
+});
+
+moveNo();
+
 </script>
 
 </body>
