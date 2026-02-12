@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Beni Affeder misin?</title>
+
+<style>
+body{
+    margin:0;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-family:-apple-system, sans-serif;
+    overflow:hidden;
+    text-align:center;
+    background: linear-gradient(135deg,#ff9ec4,#fad0c4,#fbc2eb,#a6c1ee);
+    background-size:600% 600%;
+    animation:bgMove 15s ease infinite;
+}
+
+@keyframes bgMove{
+0%{background-position:0% 50%;}
+50%{background-position:100% 50%;}
+100%{background-position:0% 50%;}
+}
+
+button{
+padding:15px 30px;
+font-size:18px;
+border:none;
+border-radius:15px;
+cursor:pointer;
+margin:10px;
+}
+
+#yes{
+background:#ff4da6;
+color:white;
+}
+
+#no{
+background:#444;
+color:white;
+position:fixed;
+}
+
+.fall{
+position:fixed;
+top:-20px;
+animation:fall 4s linear forwards;
+}
+
+@keyframes fall{
+to{
+transform:translateY(110vh) rotate(360deg);
+opacity:0;
+}
+}
+</style>
+</head>
+
+<body>
+
+<div>
+<h1>Beni affeder misin? Barışalım mı? 💖</h1>
+<button id="yes">Evet 💕</button>
+<button id="no">Hayır 😒</button>
+</div>
+
+<script>
+const noBtn=document.getElementById("no");
+const yesBtn=document.getElementById("yes");
+
+function moveButton(){
+const x=Math.random()*(window.innerWidth-noBtn.offsetWidth);
+const y=Math.random()*(window.innerHeight-noBtn.offsetHeight);
+noBtn.style.left=x+"px";
+noBtn.style.top=y+"px";
+
+document.body.style.transition="transform 0.05s";
+const shakeX=(Math.random()-0.5)*20;
+const shakeY=(Math.random()-0.5)*20;
+document.body.style.transform=`translate(${shakeX}px,${shakeY}px)`;
+setTimeout(()=>document.body.style.transform="translate(0,0)",50);
+}
+
+noBtn.addEventListener("mouseenter",moveButton);
+noBtn.addEventListener("touchstart",moveButton);
+
+yesBtn.addEventListener("click",function(){
+document.body.innerHTML="<h1 style='color:white;text-shadow:0 0 10px #ff4da6;'>Yaşasın 💖<br>Seni Çook Seviyorum 🥰</h1>";
+
+let emojis=["❤️","💖","💕","🌹","💐","🌸","💘"];
+
+for(let i=0;i<100;i++){
+let item=document.createElement("div");
+item.classList.add("fall");
+item.innerHTML=emojis[Math.floor(Math.random()*emojis.length)];
+item.style.left=Math.random()*100+"vw";
+item.style.fontSize=(Math.random()*25+20)+"px";
+item.style.animationDuration=(Math.random()*2+3)+"s";
+document.body.appendChild(item);
+}
+});
+</script>
+
+</body>
+</html>
